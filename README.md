@@ -1,5 +1,7 @@
 # NCI-60 黑色素瘤表型药筛
 
+简体中文 · [English](README.en.md)
+
 根据化合物结构，对黑色素瘤细胞系的生长抑制活性进行排序。项目用 NCI/DTP 公开数据重建训练队列，并提供冻结的 Extra Trees 模型、Morgan 相似度基线、逐化合物测试榜单和复现实验代码。
 
 > [!IMPORTANT]

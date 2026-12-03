@@ -10,6 +10,8 @@ def interval(v):
 supported=m0['EF5_CI'][0]>1
 text=f"""# NCI-60 黑色素瘤药筛验证报告
 
+简体中文 · [English](validation.en.md)
+
 按预先约定的 EF@5% 判据，本次结果为**{'支持用模型优先筛选' if supported else '排序能力待验证'}**。前 {m0['k5']} 个独立结构实际命中 {m0['hits5']} 个，随机期望 {m0['random5']:.1f} 个，相差 {m0['hits5']-m0['random5']:+.1f} 个。
 
 基于 NCI/DTP 公开数据重建，作者补充矩阵未取得。使用 {len(NAMES)} 个 RDKit 二维描述符。训练集 {m['train']:,} 个结构（阳性 {int(a.loc[a.split=='train','label'].sum()):,} 个），锁定集 {m['test']:,} 个（阳性 {m['positives']:,} 个，占 {m['positives']/m['test']:.1%}），覆盖 {m['scaffolds']:,} 个测试骨架组，与训练集骨架交集为零。公开测试库用内部库同一筛选入口打分后揭盲。
