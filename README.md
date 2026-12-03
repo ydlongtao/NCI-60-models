@@ -1,29 +1,29 @@
-# NCI-60 黑色素瘤表型药筛
+# NCI-60 melanoma compound screening
 
-简体中文 · [English](README.en.md)
+English · [简体中文](README.zh-CN.md)
 
-根据化合物结构，对黑色素瘤细胞系的生长抑制活性进行排序。项目用 NCI/DTP 公开数据重建训练队列，并提供冻结的 Extra Trees 模型、Morgan 相似度基线、逐化合物测试榜单和复现实验代码。
+This project ranks compounds by their predicted ability to inhibit growth across eight melanoma cell lines. It includes a frozen Extra Trees model trained on public NCI/DTP measurements, a Morgan fingerprint similarity baseline, and the experimental labels used to evaluate both rankings.
 
 > [!IMPORTANT]
-> **就优先筛选候选分子而言，当前 AI 模型与传统 Morgan 相似度方法表现基本相当，尚未显示出突破传统方法的优势。** 在锁定测试集排名前 5% 的 236 个分子中，Extra Trees 命中 233 个，Morgan 基线命中 232 个，仅相差 1 个。两者相对随机筛选均有约 2.13 倍富集。全榜指标上 Extra Trees 的点估计更高；本次结果不足以断言其在新化合物库中稳定优于相似度基线。
+> **At a 5% screening budget, Extra Trees and traditional Morgan similarity performed almost identically.** Among 236 prioritized compounds, Extra Trees recovered 233 known actives and Morgan similarity recovered 232. Both achieved about 2.13-fold enrichment over random selection. Extra Trees scored higher across the full ranking, but this study has yet to demonstrate a consistent practical advantage over the traditional method on new libraries.
 
-## 实际测试表现
+## Locked-test performance
 
-18,847 个结构用于训练，4,711 个结构用于锁定测试，两组骨架互斥。测试集中有 2,179 个阳性，约占 46.3%。同一批测试分子分别按模型得分和与训练集阳性分子的最高 Morgan/Tanimoto 相似度排序。
+The training set contained 18,847 unique structures. The locked test set contained 4,711 structures, including 2,179 actives (46.3%), and shared no scaffold with training. The Morgan baseline ranks each compound by its highest Tanimoto similarity to an active training compound.
 
-| 指标 | Extra Trees | Morgan 相似度 | 随机期望 |
+| Metric | Extra Trees | Morgan similarity | Random expectation |
 |---|---:|---:|---:|
-| 前 5% 命中数（236 个） | 233 | 232 | 109.2 |
-| 前 10% 命中数（472 个） | 463 | 454 | 218.3 |
-| 全排名平均精确率 AP | 0.898 | 0.816 | — |
+| Hits in the top 5% (236 compounds) | 233 | 232 | 109.2 |
+| Hits in the top 10% (472 compounds) | 463 | 454 | 218.3 |
+| Average precision across the full ranking | 0.898 | 0.816 | — |
 
-![冻结模型与 Morgan 基线的锁定测试结果](results/fig1/frozen-performance.png)
+![Locked-test ROC, precision–recall curves, and hits at fixed screening budgets](results/fig1/frozen-performance.en.png)
 
-模型在后续年份 NCI 时间留出队列中的 ROC AUC 为 0.728，低于内部测试的 0.904。内部库的化学空间、阳性比例和实际实验命中率需另行验证。[完整报告](results/验证报告.md) · [测试榜单与标签](results/ranking_revealed.csv) · [Fig. 1B–F](results/fig1/Fig1B-F.pdf)
+Extra Trees achieved a ROC AUC of 0.904 on the locked test set and 0.728 on a later NCI cohort. The hit rate in a new library will depend on its chemical composition and active prevalence and requires experimental confirmation. [Validation report](results/validation.en.md) · [Compound-level rankings and labels](results/ranking_revealed.csv) · [Figure 1B–F](results/fig1/Fig1B-F.pdf)
 
-## 使用冻结模型
+## Screen a library
 
-在 Linux、Python 3.12 环境下运行。以下示例用公开测试库演示。自己的 CSV 使用 UTF-8 编码，包含两列 `compound_id,smiles`。
+Use Linux and Python 3.12. The example below scores the public test library. To screen your own collection, supply a UTF-8 CSV with the columns `compound_id` and `smiles`.
 
 ```bash
 python3.12 -m venv .venv
@@ -33,14 +33,14 @@ sha256sum -c models/SHA256SUMS
 ./run screen data/blind.csv example-ranking.csv
 ```
 
-输出按唯一标准化结构排名，包含模型得分、最近训练结构及其相似度、骨架、重复条目映射和无法处理的原因。模型得分未经概率校准。
+The output ranks unique standardized structures and retains every input row. It includes the uncalibrated activity score, nearest training compound, similarity, scaffold, duplicate mappings, and reasons for failed predictions.
 
-## 方法与复现
+## Reproduce the analysis
 
-用固定八株面板的 GI₅₀ 中位数定义表型活性，≤10 µM 为活性，≥32 µM 为非活性。仅纳入覆盖完整且考虑测量边界后仍能定类的结构。模型读取 153 个 RDKit 二维描述符。Morgan 基线采用半径 2、2048 位指纹。
+Activity is defined by median GI₅₀ across the eight cell lines. A compound is active at ≤10 µM and inactive at ≥32 µM. Only compounds with complete panel coverage and an unambiguous class after accounting for assay limits enter the cohort. Extra Trees uses 153 two-dimensional RDKit descriptors. The baseline uses 2,048-bit Morgan fingerprints with radius 2.
 
 ```bash
-# 从 NCI 取得本项目使用的固定原始快照
+# Retrieve the same NCI data snapshot used in this project.
 tail -n +2 raw/SOURCES.tsv | while read -r file url; do
   curl -fL --retry 3 "$url" -o "raw/$file" || exit 1
 done
@@ -49,8 +49,8 @@ sha256sum -c raw/SHA256SUMS
 ./run validate
 ```
 
-原始数据由美国国家癌症研究所 Developmental Therapeutics Program 提供，化合物用 NSC 编号追溯。仓库包含公开队列、数据校验和及冻结模型。完整的标签边界与结构去重规则见[建模方法](docs/建模方法.md)。训练、拆分和数据清洗见 [prepare.py](src/prepare.py)，补充模型、图表和版本见 [figsrc](figsrc)。[NCI/DTP 数据入口](https://dctd.cancer.gov/data-tools-biospecimens/data/bulk-data-downloads)
+The US National Cancer Institute Developmental Therapeutics Program provides the source data. NSC identifiers link measurements to compounds. The repository includes cohort assignments, checksums, and the frozen model. [NCI/DTP downloads](https://dctd.cancer.gov/data-tools-biospecimens/data/bulk-data-downloads) · [Cohort and label construction](src/prepare.py) · [Figure and comparative-model code](figsrc)
 
-## 参考论文与附件许可
+## Reference article and license
 
-Xiao Li 等，*AI-Driven Discovery of Nodakenin as a Novel Molecular Glue Targeting the TRIM28-NR4A1-LCN2 Axis to Induce Ferroptosis in Melanoma*，Advanced Science，2026，e78734。© 2026 The Authors，Wiley-VCH GmbH 出版。仓库收录用户提供的原始 PDF，未作修改。论文按 Creative Commons Attribution 4.0 International 许可分发。本项目基于公开数据独立实施。[论文 PDF](papers/ADVS-9999-e78734.pdf) · [原文 DOI](https://doi.org/10.1002/advs.78734) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Xiao Li et al., *AI-Driven Discovery of Nodakenin as a Novel Molecular Glue Targeting the TRIM28-NR4A1-LCN2 Axis to Induce Ferroptosis in Melanoma*, Advanced Science (2026), e78734. © 2026 The Authors. Published by Wiley-VCH GmbH. The attached article is reproduced unchanged under CC BY 4.0. This project independently implements the screening approach using public data. [Article PDF](papers/ADVS-9999-e78734.pdf) · [DOI](https://doi.org/10.1002/advs.78734) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

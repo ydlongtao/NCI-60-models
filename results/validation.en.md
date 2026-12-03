@@ -1,6 +1,6 @@
 # Validation of the NCI-60 melanoma screening model
 
-[简体中文](验证报告.md) · [English project overview](../README.en.md)
+[简体中文](验证报告.md) · [English project overview](../README.md)
 
 **The frozen model enriched for active compounds, with one additional hit over Morgan similarity at the prespecified 5% screening budget.** Extra Trees recovered 233 actives among its first 236 structures. Random selection would yield 109.2 on average, a difference of 123.8 hits. The lower bound of the 95% interval for the enrichment factor exceeded 1, meeting the prespecified criterion for enrichment over random selection.
 
