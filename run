@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base="$(cd "$(dirname "$0")" && pwd)"
+py="${NCI60_PYTHON:-python3}"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+if [[ "${1:-}" == screen ]]; then
+  shift
+  exec "$py" "$base/src/screen.py" "$@" --model "$base/models/extra_trees.joblib"
+fi
+cd "$base"
+case "${1:-}" in
+  train) sha256sum -c raw/SHA256SUMS && "$py" src/prepare.py && "$py" src/train.py ;;
+  validate) "$py" src/screen.py data/blind.csv results/ranking.csv && "$py" src/evaluate.py && "$py" src/check.py && "$py" src/report.py ;;
+  *) echo "Usage: run train | validate | screen input.csv output.csv" >&2; exit 2 ;;
+esac

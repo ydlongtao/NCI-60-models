@@ -1,0 +1,7 @@
+3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:25:55) [GCC 14.3.0]
+numpy==2.4.1
+scipy==1.17.0
+joblib==1.6.0
+rdkit==2025.3.6
+scikit-learn==1.9.1
+pandas==2.3.3
